@@ -11,3 +11,4 @@
 - Step 3.1 done: ImagePool(size=5) test over 100 constant batches kept shape (2,3,8,8) and returned older stored values; size=0 returned input unchanged.
 - Step 3.2 done: gan_loss(ones, True)=0, gan_loss(ones, False)=1, cycle_loss(x,x)=0, identity_loss(x,x)=0.
 - Step 3.3 done: tests/test_step.py ran 3 real-data steps at 256px on cpu; all losses finite (step3 loss_G=24.29 loss_gan=4.06 loss_cyc=1.38 loss_id=1.29 loss_D_A=1.77 loss_D_B=2.18) and returned tensors shape (1,3,256,256).
+- Step 3.4 done: overfit test (4+4 images, 128px, n_blocks=6, 300 steps) loss_cyc first-20=0.7622 last-20=0.3022 (60.4% lower); outputs/overfit.png viewed: row3 rec_A matches real_A pose/structure with colour artefacts.

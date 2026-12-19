@@ -67,10 +67,12 @@ def init_weights(m: nn.Module) -> None:
             nn.init.zeros_(m.bias)
 
 
-def build_models(device: torch.device | str) -> tuple[nn.Module, nn.Module, nn.Module, nn.Module]:
-    """Return initialised (G_AB, G_BA, D_A, D_B) on device."""
-    g_ab = ResnetGenerator().apply(init_weights).to(device)
-    g_ba = ResnetGenerator().apply(init_weights).to(device)
+def build_models(
+    device: torch.device | str, n_blocks: int = 9
+) -> tuple[nn.Module, nn.Module, nn.Module, nn.Module]:
+    """Return initialised (G_AB, G_BA, D_A, D_B) with n_blocks ResBlocks on device."""
+    g_ab = ResnetGenerator(n_blocks=n_blocks).apply(init_weights).to(device)
+    g_ba = ResnetGenerator(n_blocks=n_blocks).apply(init_weights).to(device)
     d_a = PatchDiscriminator().apply(init_weights).to(device)
     d_b = PatchDiscriminator().apply(init_weights).to(device)
     return g_ab, g_ba, d_a, d_b
