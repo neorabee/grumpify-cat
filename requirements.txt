@@ -1,0 +1,14 @@
+torch
+torchvision
+pillow
+numpy
+matplotlib
+tqdm
+tensorboard
+fastapi
+uvicorn[standard]
+python-multipart
+pytorch-fid
+torchmetrics
+scikit-image
+requests

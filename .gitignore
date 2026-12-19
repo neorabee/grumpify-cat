@@ -1,0 +1,7 @@
+data/
+checkpoints/
+outputs/
+.venv/
+runs/
+__pycache__/
+*.pyc
