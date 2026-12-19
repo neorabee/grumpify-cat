@@ -5,3 +5,4 @@ outputs/
 runs/
 __pycache__/
 *.pyc
+cat/
