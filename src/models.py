@@ -38,3 +38,22 @@ class ResnetGenerator(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Return generated image in [-1,1] with the same shape as x."""
         return self.net(x)
+
+
+class PatchDiscriminator(nn.Module):
+    """70x70 PatchGAN: 3x256x256 in R -> (B,1,30,30) patch logits."""
+
+    def __init__(self, ndf: int = 64) -> None:
+        super().__init__()
+
+        def block(i: int, o: int, stride: int) -> list[nn.Module]:
+            return [nn.Conv2d(i, o, 4, stride, 1), nn.InstanceNorm2d(o), nn.LeakyReLU(0.2, True)]
+
+        self.net = nn.Sequential(
+            nn.Conv2d(3, ndf, 4, 2, 1), nn.LeakyReLU(0.2, True),
+            *block(ndf, ndf * 2, 2), *block(ndf * 2, ndf * 4, 2), *block(ndf * 4, ndf * 8, 1),
+            nn.Conv2d(ndf * 8, 1, 4, 1, 1))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Return patch logits of shape (B, 1, H/8-2, W/8-2)."""
+        return self.net(x)

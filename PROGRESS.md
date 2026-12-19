@@ -6,3 +6,4 @@
 - Step 1.2 done: split copied to data/: trainA=78/testA=10, trainB=193/testB=21, 0 skipped; overlap=0 both domains; ratios 7.80 (A, min-10 rule) and 9.19 (B).
 - Step 1.3 done: UnpairedDataset train batch A/B shape (4,3,256,256), range [-1,1]; outputs/data_check.png visually checked: top row Russian Blue, bottom row Grumpy Cat, no black/distorted images.
 - Step 2.1 done: exact ResnetGenerator outputs same shape for (2,3,256,256) and (1,3,128,128), values in [-1,1]; parameter count = 11,378,179 (n_blocks=9). Spec text says about 7.8M, but exact given architecture gives 11.38M; 7.8M corresponds to n_blocks=6 (7,839,235) — architecture left exactly as specified.
+- Step 2.2 done: PatchDiscriminator on (2,3,256,256) outputs exactly (2,1,30,30); params 2,764,737.
