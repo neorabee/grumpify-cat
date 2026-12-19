@@ -57,3 +57,20 @@ class PatchDiscriminator(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Return patch logits of shape (B, 1, H/8-2, W/8-2)."""
         return self.net(x)
+
+
+def init_weights(m: nn.Module) -> None:
+    """Initialise Conv2d weights with N(0, 0.02) and zero biases."""
+    if isinstance(m, nn.Conv2d):
+        nn.init.normal_(m.weight, 0.0, 0.02)
+        if m.bias is not None:
+            nn.init.zeros_(m.bias)
+
+
+def build_models(device: torch.device | str) -> tuple[nn.Module, nn.Module, nn.Module, nn.Module]:
+    """Return initialised (G_AB, G_BA, D_A, D_B) on device."""
+    g_ab = ResnetGenerator().apply(init_weights).to(device)
+    g_ba = ResnetGenerator().apply(init_weights).to(device)
+    d_a = PatchDiscriminator().apply(init_weights).to(device)
+    d_b = PatchDiscriminator().apply(init_weights).to(device)
+    return g_ab, g_ba, d_a, d_b
