@@ -4,3 +4,4 @@
 - Step 0.2 done: src/utils.py (get_device, denorm, tensor_to_pil, save_grid, set_seed); grid check wrote outputs/test_grid.png (100366 bytes > 1 KB) and removed it.
 - Step 1.1 done: `tests/inspect_data.py` on `cat/grumpifycat` shows exactly two groups: trainA (Russian Blue) 88 images, trainB (Grumpy Cat) 214 images; samples are 286x286 RGB. No pre-existing test split or CSV labels.
 - Step 1.2 done: split copied to data/: trainA=78/testA=10, trainB=193/testB=21, 0 skipped; overlap=0 both domains; ratios 7.80 (A, min-10 rule) and 9.19 (B).
+- Step 1.3 done: UnpairedDataset train batch A/B shape (4,3,256,256), range [-1,1]; outputs/data_check.png visually checked: top row Russian Blue, bottom row Grumpy Cat, no black/distorted images.
