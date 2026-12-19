@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grumpify — Russian Blue ↔ Grumpy Cat</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f5f6f8;
+      color: #1c2430;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+    header h1 { margin: 0 0 4px; font-size: 1.9rem; }
+    header p { margin: 0 0 24px; color: #526071; }
+    .card {
+      background: #fff;
+      border: 1px solid #dfe4ea;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; }
+    input[type="file"] { display: block; width: 100%; padding: 8px; border: 1px dashed #9aa7b6; border-radius: 8px; background: #fafbfc; }
+    select, button, .button-link {
+      font: inherit;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #c3ccd7;
+      background: #fff;
+      color: #1c2430;
+    }
+    select { display: block; width: 100%; max-width: 360px; }
+    #translateBtn {
+      display: inline-block;
+      margin-top: 16px;
+      border-color: #2f5bea;
+      background: #2f5bea;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #translateBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .button-link {
+      display: inline-block;
+      margin-top: 12px;
+      background: #1c2430;
+      border-color: #1c2430;
+      color: #fff;
+      text-decoration: none;
+    }
+    .hidden { display: none !important; }
+    .preview-wrap { margin-top: 12px; }
+    .preview-wrap img { display: block; max-width: 220px; max-height: 220px; border-radius: 8px; border: 1px solid #dfe4ea; }
+    .muted { color: #526071; font-size: 0.9rem; margin: 6px 0 0; }
+    .error {
+      margin: 14px 0 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fdecea;
+      border: 1px solid #f2b8b5;
+      color: #8c1d18;
+      white-space: pre-wrap;
+    }
+    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .result-img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      background: #f0f2f5;
+      border-radius: 8px;
+    }
+    .meta { font-size: 0.9rem; color: #526071; line-height: 1.5; margin: 8px 0 0; }
+    .compare {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #eef1f5;
+      margin: 0 auto 12px;
+    }
+    .compare img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      user-select: none;
+    }
+    #compareOriginal { clip-path: inset(0 50% 0 0); }
+    #slider { display: block; width: 100%; max-width: 420px; margin: 8px auto 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Grumpify</h1>
+      <p>CycleGAN translation between Russian Blue and Grumpy Cat.</p>
+    </header>
+
+    <section class="card">
+      <h2>Choose an image and direction</h2>
+      <label for="imageInput">Image file</label>
+      <input id="imageInput" type="file" accept="image/*">
+      <div id="previewWrap" class="preview-wrap hidden">
+        <img id="preview" alt="Preview of the selected image">
+        <p id="fileName" class="muted"></p>
+      </div>
+      <label for="direction">Direction</label>
+      <select id="direction">
+        <option value="blue_to_grumpy">Russian Blue -&gt; Grumpy Cat</option>
+        <option value="grumpy_to_blue">Grumpy Cat -&gt; Russian Blue</option>
+      </select>
+      <button id="translateBtn" type="button" disabled>Translate</button>
+      <p id="errorBox" class="error hidden" role="alert"></p>
+    </section>
+
+    <section id="results" class="hidden">
+      <div class="result-grid">
+        <div class="card">
+          <h2>Original</h2>
+          <img id="resultOriginal" class="result-img" alt="Original uploaded image">
+        </div>
+        <div class="card">
+          <h2>Generated</h2>
+          <img id="generatedImage" class="result-img" alt="Translated image">
+          <p><strong id="directionLabel"></strong></p>
+          <p id="metadata" class="meta"></p>
+          <a id="downloadBtn" class="button-link" download="translated.png">Download result</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Comparison</h2>
+        <div class="compare" id="compare">
+          <img id="compareGenerated" alt="Generated image">
+          <img id="compareOriginal" alt="Original image">
+        </div>
+        <label for="slider">Reveal original from left: <span id="sliderLabel">50%</span></label>
+        <input id="slider" type="range" min="0" max="100" value="50" step="1">
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const LABELS = {
+      blue_to_grumpy: "Russian Blue -> Grumpy Cat",
+      grumpy_to_blue: "Grumpy Cat -> Russian Blue"
+    };
+
+    const imageInput = document.getElementById("imageInput");
+    const previewWrap = document.getElementById("previewWrap");
+    const preview = document.getElementById("preview");
+    const fileName = document.getElementById("fileName");
+    const directionSelect = document.getElementById("direction");
+    const translateBtn = document.getElementById("translateBtn");
+    const errorBox = document.getElementById("errorBox");
+    const results = document.getElementById("results");
+    const resultOriginal = document.getElementById("resultOriginal");
+    const generatedImage = document.getElementById("generatedImage");
+    const directionLabel = document.getElementById("directionLabel");
+    const metadata = document.getElementById("metadata");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const compareOriginal = document.getElementById("compareOriginal");
+    const compareGenerated = document.getElementById("compareGenerated");
+    const slider = document.getElementById("slider");
+    const sliderLabel = document.getElementById("sliderLabel");
+
+    let originalUrl = null;
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.remove("hidden");
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.add("hidden");
+    }
+
+    function updateSlider() {
+      const shown = Number(slider.value);
+      sliderLabel.textContent = shown + "%";
+      compareOriginal.style.clipPath = "inset(0 " + (100 - shown) + "% 0 0)";
+    }
+
+    imageInput.addEventListener("change", () => {
+      clearError();
+      const file = imageInput.files[0];
+      if (!file) {
+        translateBtn.disabled = true;
+        previewWrap.classList.add("hidden");
+        return;
+      }
+      if (originalUrl) URL.revokeObjectURL(originalUrl);
+      originalUrl = URL.createObjectURL(file);
+      preview.src = originalUrl;
+      fileName.textContent = file.name + " (" + Math.round(file.size / 1024) + " KB)";
+      previewWrap.classList.remove("hidden");
+      translateBtn.disabled = false;
+    });
+
+    slider.addEventListener("input", updateSlider);
+
+    translateBtn.addEventListener("click", async () => {
+      const file = imageInput.files[0];
+      if (!file) return;
+      const direction = directionSelect.value;
+      const formData = new FormData();
+      formData.append("image", file);
+      formData.append("direction", direction);
+
+      clearError();
+      results.classList.add("hidden");
+      translateBtn.disabled = true;
+      translateBtn.textContent = "Translating...";
+      imageInput.disabled = true;
+      directionSelect.disabled = true;
+
+      try {
+        const response = await fetch("/translate", { method: "POST", body: formData });
+        let payload = null;
+        try {
+          payload = await response.json();
+        } catch (parseError) {
+          payload = null;
+        }
+        if (!response.ok) {
+          const detail = payload && payload.detail ? payload.detail : response.statusText;
+          throw new Error("Request failed (" + response.status + "): " + detail);
+        }
+        if (!payload || !payload.generated_image || !payload.metadata) {
+          throw new Error("Invalid response from server");
+        }
+        const dataUrl = "data:image/png;base64," + payload.generated_image;
+        const md = payload.metadata;
+        const directionText = LABELS[md.direction] || md.direction;
+
+        resultOriginal.src = originalUrl;
+        generatedImage.src = dataUrl;
+        generatedImage.alt = "Generated image: " + directionText;
+        compareOriginal.src = originalUrl;
+        compareGenerated.src = dataUrl;
+        directionLabel.textContent = directionText;
+        metadata.textContent =
+          "Inference: " + md.inference_ms + " ms · " +
+          "Input: " + md.input_size[0] + "x" + md.input_size[1] + " · " +
+          "Output: " + md.output_size[0] + "x" + md.output_size[1] + " · " +
+          "Model: " + md.model + " · Checkpoint: " + md.checkpoint + " · Device: " + md.device;
+        downloadBtn.href = dataUrl;
+        downloadBtn.download = "grumpify_" + md.direction + ".png";
+
+        results.classList.remove("hidden");
+        updateSlider();
+      } catch (err) {
+        const message = err instanceof TypeError
+          ? "Network error: could not reach the API. Is the server running?"
+          : err.message;
+        showError(message);
+      } finally {
+        translateBtn.textContent = "Translate";
+        translateBtn.disabled = false;
+        imageInput.disabled = false;
+        directionSelect.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
