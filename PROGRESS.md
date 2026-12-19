@@ -8,3 +8,4 @@
 - Step 2.1 done: exact ResnetGenerator outputs same shape for (2,3,256,256) and (1,3,128,128), values in [-1,1]; parameter count = 11,378,179 (n_blocks=9). Spec text says about 7.8M, but exact given architecture gives 11.38M; 7.8M corresponds to n_blocks=6 (7,839,235) — architecture left exactly as specified.
 - Step 2.2 done: PatchDiscriminator on (2,3,256,256) outputs exactly (2,1,30,30); params 2,764,737.
 - Step 2.3 done: init_weights + build_models; G_AB first conv weight (64,3,7,7) mean=-0.000165 std=0.0199; all params on cpu.
+- Step 3.1 done: ImagePool(size=5) test over 100 constant batches kept shape (2,3,8,8) and returned older stored values; size=0 returned input unchanged.

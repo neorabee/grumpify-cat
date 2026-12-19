@@ -60,3 +60,32 @@ def set_seed(seed: int = 42) -> None:
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+
+
+class ImagePool:
+    """History buffer of detached images (Bx3xHxW in [-1,1]) for D updates."""
+
+    def __init__(self, size: int = 50) -> None:
+        if size < 0:
+            raise ValueError(f"pool size must be >= 0, got {size}")
+        self.size = size
+        self.images: list[torch.Tensor] = []
+
+    def query(self, images: torch.Tensor) -> torch.Tensor:
+        """Return images (Bx3xHxW) mixed with stored history per buffer rules."""
+        if self.size == 0:
+            return images
+        out = []
+        for image in images:
+            image = image.detach().clone().unsqueeze(0)
+            if len(self.images) < self.size:
+                self.images.append(image)
+                out.append(image)
+            elif random.random() < 0.5:
+                out.append(image)
+            else:
+                idx = random.randint(0, self.size - 1)
+                stored = self.images[idx].clone()
+                self.images[idx] = image
+                out.append(stored)
+        return torch.cat(out, dim=0)
