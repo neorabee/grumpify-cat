@@ -9,3 +9,4 @@
 - Step 2.2 done: PatchDiscriminator on (2,3,256,256) outputs exactly (2,1,30,30); params 2,764,737.
 - Step 2.3 done: init_weights + build_models; G_AB first conv weight (64,3,7,7) mean=-0.000165 std=0.0199; all params on cpu.
 - Step 3.1 done: ImagePool(size=5) test over 100 constant batches kept shape (2,3,8,8) and returned older stored values; size=0 returned input unchanged.
+- Step 3.2 done: gan_loss(ones, True)=0, gan_loss(ones, False)=1, cycle_loss(x,x)=0, identity_loss(x,x)=0.
