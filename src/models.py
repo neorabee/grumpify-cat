@@ -1,0 +1,40 @@
+"""CycleGAN networks: ResNet generator and PatchGAN discriminator."""
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+
+
+class ResBlock(nn.Module):
+    """Residual block preserving shape CxHxW with values in R."""
+
+    def __init__(self, c: int) -> None:
+        super().__init__()
+        self.block = nn.Sequential(
+            nn.ReflectionPad2d(1), nn.Conv2d(c, c, 3), nn.InstanceNorm2d(c), nn.ReLU(True),
+            nn.ReflectionPad2d(1), nn.Conv2d(c, c, 3), nn.InstanceNorm2d(c))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Return x + block(x), same shape as x."""
+        return x + self.block(x)
+
+
+class ResnetGenerator(nn.Module):
+    """ResNet generator mapping 3xHxW in [-1,1] to 3xHxW in [-1,1]."""
+
+    def __init__(self, n_blocks: int = 9, ngf: int = 64) -> None:
+        super().__init__()
+        layers = [nn.ReflectionPad2d(3), nn.Conv2d(3, ngf, 7), nn.InstanceNorm2d(ngf), nn.ReLU(True),
+                  nn.Conv2d(ngf, ngf * 2, 3, 2, 1), nn.InstanceNorm2d(ngf * 2), nn.ReLU(True),
+                  nn.Conv2d(ngf * 2, ngf * 4, 3, 2, 1), nn.InstanceNorm2d(ngf * 4), nn.ReLU(True)]
+        layers += [ResBlock(ngf * 4) for _ in range(n_blocks)]
+        layers += [nn.Upsample(scale_factor=2, mode='nearest'), nn.Conv2d(ngf * 4, ngf * 2, 3, 1, 1),
+                   nn.InstanceNorm2d(ngf * 2), nn.ReLU(True),
+                   nn.Upsample(scale_factor=2, mode='nearest'), nn.Conv2d(ngf * 2, ngf, 3, 1, 1),
+                   nn.InstanceNorm2d(ngf), nn.ReLU(True),
+                   nn.ReflectionPad2d(3), nn.Conv2d(ngf, 3, 7), nn.Tanh()]
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Return generated image in [-1,1] with the same shape as x."""
+        return self.net(x)
