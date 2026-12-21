@@ -361,19 +361,20 @@ HTTP 200 with 256×256 PNGs (pixel std 40.84–78.85, inference 22.03–33.69 ms
 matching evaluation output (testA `blue_to_grumpy` and testB `grumpy_to_blue`) were pixel-identical to the
 evaluation images (`max_abs_diff = 0`).
 
-**Frontend (`frontend/index.html`).** The single-page UI is plain HTML, CSS, and JavaScript with no build tools.
-It provides a file input (`accept="image/*"`) with an immediate preview of the chosen image, a direction selector
-with `Russian Blue -> Grumpy Cat` (`blue_to_grumpy`) and `Grumpy Cat -> Russian Blue` (`grumpy_to_blue`), and a
-Translate button that is disabled until a file is chosen and shows a "Translating..." loading state while the
-request is in flight. On success it displays the original image, the generated image from
-`data:image/png;base64,...`, the direction label, metadata (inference time, input/output sizes, model, checkpoint,
-device) and a Download result link. A comparison control stacks the original over the generated image and clips
-the top image with `clip-path: inset(0 X% 0 0)` driven by an `<input type="range">` slider. Requests use the
-relative URL `fetch('/translate', { method: 'POST', body: formData })`; network errors and HTTP 400/413 responses
-are shown in a visible red error box. The page was clicked through in Chromium via the in-app browser: both
-directions produced valid 256×256 results, moving the slider to 25% set the clip-path to `inset(0px 75% 0px 0px)`
-and visibly split original vs generated, and with the API stopped clicking Translate displayed "Network error:
-could not reach the API. Is the server running?".
+**Frontend (`frontend/index.html`).** The single-page UI is a minimal dark HTML/CSS/JS page with sharp corners
+and no build tools. It shows a two-option direction toggle (`Russian Blue -> Grumpy Cat` and
+`Grumpy Cat -> Russian Blue`), a centred drag-and-drop/click upload box (`accept="image/*"`), and sends the file
+to `POST /translate` immediately (with a "Generating..." placeholder while in flight). Direction changes re-run
+the current image. It intentionally shows no backend details, model names, or training information. On desktop
+the original and result appear side by side in equal square panels; at phone widths (≤720 px) they stack into
+one column and, once the result arrives, the result panel is scrolled into view automatically. A Download link
+sits above the result, and "Choose another image" resets the page. Errors (non-image file, unreadable image,
+too large, connection failure) are shown as plain text. The current version was verified in Chromium against
+the live API: desktop drag-and-drop returned valid 256×256 outputs in both directions with side-by-side panels;
+direction switching and reset worked; invalid files and unreadable images showed their messages; simulated
+network failure showed "Could not connect. Try again."; and a 390 px-wide viewport check confirmed the stacked
+layout with single-column grid and automatic scroll to the result panel. The visible page text contains no
+backend, model, CycleGAN, or training references.
 
 **Running the system.** `README.md` documents setup, data preparation (`python src/prepare_data.py`), training
 (`python src/train.py --run_name baseline`), evaluation (`python src/evaluate.py`, FID commands), API startup
@@ -476,7 +477,7 @@ grumpify/
   api/
     main.py                     # FastAPI /health, /translate, CORS, static frontend mount
   frontend/
-    index.html                  # plain HTML/CSS/JS single-page UI with comparison slider
+    index.html                  # minimal HTML/CSS/JS single-page UI (drag-drop upload, side-by-side result)
   src/
     dataset.py                  # UnpairedDataset
     models.py                   # ResBlock, ResnetGenerator, PatchDiscriminator, init_weights, build_models

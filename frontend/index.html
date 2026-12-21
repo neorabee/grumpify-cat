@@ -3,273 +3,441 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Grumpify — Russian Blue ↔ Grumpy Cat</title>
+  <title>Grumpify</title>
+  <link rel="icon" href="data:,">
   <style>
-    :root { color-scheme: light; }
+    :root { color-scheme: dark; }
     * { box-sizing: border-box; }
+
+    html, body { margin: 0; min-height: 100%; }
+
     body {
-      margin: 0;
+      background: #0a0a0a;
+      color: #f2f2f2;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #f5f6f8;
-      color: #1c2430;
+      font-size: 15px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
-    main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
-    header h1 { margin: 0 0 4px; font-size: 1.9rem; }
-    header p { margin: 0 0 24px; color: #526071; }
-    .card {
-      background: #fff;
-      border: 1px solid #dfe4ea;
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-    h2 { margin: 0 0 12px; font-size: 1.1rem; }
-    label { display: block; margin: 12px 0 6px; font-weight: 600; }
-    input[type="file"] { display: block; width: 100%; padding: 8px; border: 1px dashed #9aa7b6; border-radius: 8px; background: #fafbfc; }
-    select, button, .button-link {
-      font: inherit;
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid #c3ccd7;
-      background: #fff;
-      color: #1c2430;
-    }
-    select { display: block; width: 100%; max-width: 360px; }
-    #translateBtn {
-      display: inline-block;
-      margin-top: 16px;
-      border-color: #2f5bea;
-      background: #2f5bea;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    #translateBtn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .button-link {
-      display: inline-block;
-      margin-top: 12px;
-      background: #1c2430;
-      border-color: #1c2430;
-      color: #fff;
-      text-decoration: none;
-    }
+
     .hidden { display: none !important; }
-    .preview-wrap { margin-top: 12px; }
-    .preview-wrap img { display: block; max-width: 220px; max-height: 220px; border-radius: 8px; border: 1px solid #dfe4ea; }
-    .muted { color: #526071; font-size: 0.9rem; margin: 6px 0 0; }
-    .error {
-      margin: 14px 0 0;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #fdecea;
-      border: 1px solid #f2b8b5;
-      color: #8c1d18;
-      white-space: pre-wrap;
+
+    header {
+      border-bottom: 1px solid #1f1f1f;
+      padding: 18px 24px;
+      text-align: center;
     }
-    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-    .result-img {
+
+    .brand {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .directions {
+      display: flex;
+      max-width: 100%;
+      border: 1px solid #2a2a2a;
+      margin-bottom: 28px;
+    }
+
+    .direction {
+      appearance: none;
+      background: transparent;
+      color: #9a9a9a;
+      border: 0;
+      padding: 10px 18px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .direction + .direction { border-left: 1px solid #2a2a2a; }
+    .direction:hover:not([aria-pressed="true"]) { color: #f2f2f2; }
+    .direction[aria-pressed="true"] { background: #f2f2f2; color: #0a0a0a; }
+
+    .direction:focus-visible,
+    .dropzone:focus-visible,
+    .secondary:focus-visible,
+    .download:focus-visible {
+      outline: 1px solid #f2f2f2;
+      outline-offset: 2px;
+    }
+
+    .dropzone {
+      width: 100%;
+      max-width: 560px;
+      min-height: 300px;
+      border: 1px dashed #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover { border-color: #8a8a8a; background: #101010; }
+
+    .drop-title { margin: 0; font-size: 15px; }
+    .drop-sub { margin: 0; font-size: 13px; color: #7f7f7f; }
+
+    .error {
+      margin: 0 0 18px;
+      max-width: 560px;
+      color: #ff8080;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .result { width: 100%; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .panel { margin: 0; min-width: 0; }
+
+    .panel figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: #8a8a8a;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1px solid #232323;
+      background: #0e0e0e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .frame img {
       display: block;
       width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: contain;
-      background: #f0f2f5;
-      border-radius: 8px;
-    }
-    .meta { font-size: 0.9rem; color: #526071; line-height: 1.5; margin: 8px 0 0; }
-    .compare {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      aspect-ratio: 1 / 1;
-      overflow: hidden;
-      border-radius: 8px;
-      background: #eef1f5;
-      margin: 0 auto 12px;
-    }
-    .compare img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
       height: 100%;
-      object-fit: fill;
-      user-select: none;
+      object-fit: contain;
     }
-    #compareOriginal { clip-path: inset(0 50% 0 0); }
-    #slider { display: block; width: 100%; max-width: 420px; margin: 8px auto 0; }
+
+    .placeholder { color: #777; font-size: 13px; }
+
+    .download {
+      color: #f2f2f2;
+      font-size: 12px;
+      letter-spacing: normal;
+      text-transform: none;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .actions { margin-top: 20px; text-align: center; }
+
+    .secondary {
+      appearance: none;
+      background: transparent;
+      color: #f2f2f2;
+      border: 1px solid #2f2f2f;
+      padding: 10px 16px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .secondary:hover { border-color: #777; }
+
+    .result-panel { scroll-margin-top: 16px; }
+
+    @media (max-width: 720px) {
+      main { padding: 24px 16px 40px; }
+
+      .directions {
+        width: 100%;
+        flex-direction: column;
+        margin-bottom: 22px;
+      }
+
+      .direction { padding: 12px 14px; }
+      .direction + .direction { border-left: 0; border-top: 1px solid #2a2a2a; }
+
+      .dropzone { min-height: 240px; }
+
+      .grid { grid-template-columns: 1fr; gap: 20px; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Grumpify</h1>
-      <p>CycleGAN translation between Russian Blue and Grumpy Cat.</p>
-    </header>
+  <header>
+    <div class="brand">Grumpify</div>
+  </header>
 
-    <section class="card">
-      <h2>Choose an image and direction</h2>
-      <label for="imageInput">Image file</label>
-      <input id="imageInput" type="file" accept="image/*">
-      <div id="previewWrap" class="preview-wrap hidden">
-        <img id="preview" alt="Preview of the selected image">
-        <p id="fileName" class="muted"></p>
-      </div>
-      <label for="direction">Direction</label>
-      <select id="direction">
-        <option value="blue_to_grumpy">Russian Blue -&gt; Grumpy Cat</option>
-        <option value="grumpy_to_blue">Grumpy Cat -&gt; Russian Blue</option>
-      </select>
-      <button id="translateBtn" type="button" disabled>Translate</button>
-      <p id="errorBox" class="error hidden" role="alert"></p>
+  <main>
+    <div class="directions" role="group" aria-label="Direction">
+      <button type="button" class="direction" data-direction="blue_to_grumpy" aria-pressed="true">Russian Blue &rarr; Grumpy Cat</button>
+      <button type="button" class="direction" data-direction="grumpy_to_blue" aria-pressed="false">Grumpy Cat &rarr; Russian Blue</button>
+    </div>
+
+    <p id="error" class="error hidden" role="alert"></p>
+
+    <section id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload an image">
+      <input id="fileInput" type="file" accept="image/*" hidden>
+      <p class="drop-title">Drop an image here</p>
+      <p class="drop-sub">or click to browse</p>
     </section>
 
-    <section id="results" class="hidden">
-      <div class="result-grid">
-        <div class="card">
-          <h2>Original</h2>
-          <img id="resultOriginal" class="result-img" alt="Original uploaded image">
-        </div>
-        <div class="card">
-          <h2>Generated</h2>
-          <img id="generatedImage" class="result-img" alt="Translated image">
-          <p><strong id="directionLabel"></strong></p>
-          <p id="metadata" class="meta"></p>
-          <a id="downloadBtn" class="button-link" download="translated.png">Download result</a>
-        </div>
+    <section id="result" class="result hidden" aria-label="Result">
+      <div class="grid">
+        <figure class="panel">
+          <figcaption><span>Original</span></figcaption>
+          <div class="frame"><img id="originalImg" alt="Original image"></div>
+        </figure>
+        <figure class="panel result-panel" id="resultPanel">
+          <figcaption>
+            <span>Result</span>
+            <a id="downloadLink" class="download hidden" download="grumpify-result.png">Download</a>
+          </figcaption>
+          <div class="frame">
+            <span id="status" class="placeholder" role="status" aria-live="polite">Generating&hellip;</span>
+            <img id="resultImg" class="hidden" alt="Generated image">
+          </div>
+        </figure>
       </div>
-      <div class="card">
-        <h2>Comparison</h2>
-        <div class="compare" id="compare">
-          <img id="compareGenerated" alt="Generated image">
-          <img id="compareOriginal" alt="Original image">
-        </div>
-        <label for="slider">Reveal original from left: <span id="sliderLabel">50%</span></label>
-        <input id="slider" type="range" min="0" max="100" value="50" step="1">
+      <div class="actions">
+        <button id="anotherBtn" type="button" class="secondary">Choose another image</button>
       </div>
     </section>
   </main>
 
   <script>
-    const LABELS = {
-      blue_to_grumpy: "Russian Blue -> Grumpy Cat",
-      grumpy_to_blue: "Grumpy Cat -> Russian Blue"
-    };
+    (function () {
+      const directionButtons = Array.from(document.querySelectorAll(".direction"));
+      const dropzone = document.getElementById("dropzone");
+      const fileInput = document.getElementById("fileInput");
+      const errorEl = document.getElementById("error");
+      const resultSection = document.getElementById("result");
+      const originalImg = document.getElementById("originalImg");
+      const resultPanel = document.getElementById("resultPanel");
+      const resultImg = document.getElementById("resultImg");
+      const statusEl = document.getElementById("status");
+      const downloadLink = document.getElementById("downloadLink");
+      const anotherBtn = document.getElementById("anotherBtn");
 
-    const imageInput = document.getElementById("imageInput");
-    const previewWrap = document.getElementById("previewWrap");
-    const preview = document.getElementById("preview");
-    const fileName = document.getElementById("fileName");
-    const directionSelect = document.getElementById("direction");
-    const translateBtn = document.getElementById("translateBtn");
-    const errorBox = document.getElementById("errorBox");
-    const results = document.getElementById("results");
-    const resultOriginal = document.getElementById("resultOriginal");
-    const generatedImage = document.getElementById("generatedImage");
-    const directionLabel = document.getElementById("directionLabel");
-    const metadata = document.getElementById("metadata");
-    const downloadBtn = document.getElementById("downloadBtn");
-    const compareOriginal = document.getElementById("compareOriginal");
-    const compareGenerated = document.getElementById("compareGenerated");
-    const slider = document.getElementById("slider");
-    const sliderLabel = document.getElementById("sliderLabel");
+      let direction = "blue_to_grumpy";
+      let currentFile = null;
+      let originalUrl = null;
+      let controller = null;
 
-    let originalUrl = null;
-
-    function showError(message) {
-      errorBox.textContent = message;
-      errorBox.classList.remove("hidden");
-    }
-
-    function clearError() {
-      errorBox.textContent = "";
-      errorBox.classList.add("hidden");
-    }
-
-    function updateSlider() {
-      const shown = Number(slider.value);
-      sliderLabel.textContent = shown + "%";
-      compareOriginal.style.clipPath = "inset(0 " + (100 - shown) + "% 0 0)";
-    }
-
-    imageInput.addEventListener("change", () => {
-      clearError();
-      const file = imageInput.files[0];
-      if (!file) {
-        translateBtn.disabled = true;
-        previewWrap.classList.add("hidden");
-        return;
+      function showError(message) {
+        errorEl.textContent = message;
+        errorEl.classList.remove("hidden");
       }
-      if (originalUrl) URL.revokeObjectURL(originalUrl);
-      originalUrl = URL.createObjectURL(file);
-      preview.src = originalUrl;
-      fileName.textContent = file.name + " (" + Math.round(file.size / 1024) + " KB)";
-      previewWrap.classList.remove("hidden");
-      translateBtn.disabled = false;
-    });
 
-    slider.addEventListener("input", updateSlider);
+      function clearError() {
+        errorEl.textContent = "";
+        errorEl.classList.add("hidden");
+      }
 
-    translateBtn.addEventListener("click", async () => {
-      const file = imageInput.files[0];
-      if (!file) return;
-      const direction = directionSelect.value;
-      const formData = new FormData();
-      formData.append("image", file);
-      formData.append("direction", direction);
+      function isPhone() {
+        return window.matchMedia("(max-width: 720px)").matches;
+      }
 
-      clearError();
-      results.classList.add("hidden");
-      translateBtn.disabled = true;
-      translateBtn.textContent = "Translating...";
-      imageInput.disabled = true;
-      directionSelect.disabled = true;
+      async function translate() {
+        if (!currentFile) return;
+        if (controller) controller.abort();
+        controller = new AbortController();
+        const activeController = controller;
 
-      try {
-        const response = await fetch("/translate", { method: "POST", body: formData });
-        let payload = null;
+        clearError();
+        resultImg.classList.add("hidden");
+        resultImg.removeAttribute("src");
+        statusEl.textContent = "Generating\u2026";
+        statusEl.classList.remove("hidden");
+        downloadLink.classList.add("hidden");
+        downloadLink.removeAttribute("href");
+
+        const formData = new FormData();
+        formData.append("image", currentFile);
+        formData.append("direction", direction);
+
         try {
-          payload = await response.json();
-        } catch (parseError) {
-          payload = null;
-        }
-        if (!response.ok) {
-          const detail = payload && payload.detail ? payload.detail : response.statusText;
-          throw new Error("Request failed (" + response.status + "): " + detail);
-        }
-        if (!payload || !payload.generated_image || !payload.metadata) {
-          throw new Error("Invalid response from server");
-        }
-        const dataUrl = "data:image/png;base64," + payload.generated_image;
-        const md = payload.metadata;
-        const directionText = LABELS[md.direction] || md.direction;
+          const response = await fetch("/translate", {
+            method: "POST",
+            body: formData,
+            signal: activeController.signal
+          });
+          if (controller !== activeController) return;
 
-        resultOriginal.src = originalUrl;
-        generatedImage.src = dataUrl;
-        generatedImage.alt = "Generated image: " + directionText;
-        compareOriginal.src = originalUrl;
-        compareGenerated.src = dataUrl;
-        directionLabel.textContent = directionText;
-        metadata.textContent =
-          "Inference: " + md.inference_ms + " ms · " +
-          "Input: " + md.input_size[0] + "x" + md.input_size[1] + " · " +
-          "Output: " + md.output_size[0] + "x" + md.output_size[1] + " · " +
-          "Model: " + md.model + " · Checkpoint: " + md.checkpoint + " · Device: " + md.device;
-        downloadBtn.href = dataUrl;
-        downloadBtn.download = "grumpify_" + md.direction + ".png";
+          let payload = null;
+          try { payload = await response.json(); } catch (err) { payload = null; }
 
-        results.classList.remove("hidden");
-        updateSlider();
-      } catch (err) {
-        const message = err instanceof TypeError
-          ? "Network error: could not reach the API. Is the server running?"
-          : err.message;
-        showError(message);
-      } finally {
-        translateBtn.textContent = "Translate";
-        translateBtn.disabled = false;
-        imageInput.disabled = false;
-        directionSelect.disabled = false;
+          if (!response.ok) {
+            let message = "Could not process that image.";
+            if (response.status === 413) {
+              message = "That image is too large.";
+            } else if (response.status === 400) {
+              message = "That image could not be read.";
+            }
+            throw new Error(message);
+          }
+
+          if (!payload || !payload.generated_image) {
+            throw new Error("Could not process that image.");
+          }
+
+          const dataUrl = "data:image/png;base64," + payload.generated_image;
+          resultImg.src = dataUrl;
+          resultImg.classList.remove("hidden");
+          statusEl.classList.add("hidden");
+
+          downloadLink.href = dataUrl;
+          downloadLink.download = "grumpify-" + direction + ".png";
+          downloadLink.classList.remove("hidden");
+
+          if (isPhone()) {
+            requestAnimationFrame(function () {
+              resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          if (controller !== activeController) return;
+          statusEl.textContent = "No result";
+          const message = err instanceof TypeError
+            ? "Could not connect. Try again."
+            : (err && err.message ? err.message : "Something went wrong.");
+          showError(message);
+        }
       }
-    });
+
+      function handleFile(file) {
+        if (!file) return;
+        if (!file.type || !file.type.startsWith("image/")) {
+          showError("Please choose an image file.");
+          return;
+        }
+
+        clearError();
+        if (controller) { controller.abort(); controller = null; }
+        if (originalUrl) URL.revokeObjectURL(originalUrl);
+
+        currentFile = file;
+        originalUrl = URL.createObjectURL(file);
+        originalImg.src = originalUrl;
+
+        resultImg.classList.add("hidden");
+        resultImg.removeAttribute("src");
+        statusEl.textContent = "Generating\u2026";
+        statusEl.classList.remove("hidden");
+        downloadLink.classList.add("hidden");
+        downloadLink.removeAttribute("href");
+
+        dropzone.classList.add("hidden");
+        resultSection.classList.remove("hidden");
+        translate();
+      }
+
+      function reset() {
+        if (controller) { controller.abort(); controller = null; }
+        if (originalUrl) { URL.revokeObjectURL(originalUrl); originalUrl = null; }
+        currentFile = null;
+        fileInput.value = "";
+
+        originalImg.removeAttribute("src");
+        resultImg.removeAttribute("src");
+        resultImg.classList.add("hidden");
+        statusEl.textContent = "Generating\u2026";
+        downloadLink.classList.add("hidden");
+        downloadLink.removeAttribute("href");
+
+        resultSection.classList.add("hidden");
+        dropzone.classList.remove("hidden");
+        clearError();
+        dropzone.focus();
+      }
+
+      directionButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const next = btn.dataset.direction;
+          if (next === direction) return;
+          direction = next;
+          directionButtons.forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          if (currentFile) translate();
+        });
+      });
+
+      dropzone.addEventListener("click", function () { fileInput.click(); });
+      dropzone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+
+      fileInput.addEventListener("change", function () {
+        const file = fileInput.files && fileInput.files[0];
+        if (file) handleFile(file);
+      });
+
+      anotherBtn.addEventListener("click", reset);
+
+      let dragDepth = 0;
+      dropzone.addEventListener("dragenter", function (e) {
+        e.preventDefault();
+        dragDepth += 1;
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragover", function (e) { e.preventDefault(); });
+      dropzone.addEventListener("dragleave", function (e) {
+        e.preventDefault();
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) dropzone.classList.remove("dragover");
+      });
+      dropzone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dragDepth = 0;
+        dropzone.classList.remove("dragover");
+      });
+
+      window.addEventListener("dragover", function (e) { e.preventDefault(); });
+      window.addEventListener("drop", function (e) {
+        e.preventDefault();
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleFile(file);
+      });
+    })();
   </script>
 </body>
 </html>

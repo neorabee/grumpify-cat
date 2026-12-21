@@ -151,9 +151,10 @@ API_URL=http://localhost:8001 python tests/test_api.py
 With the API server running, open <http://localhost:8000/> in a browser (or the port you chose, e.g.
 <http://localhost:8001/>). The FastAPI app serves `frontend/index.html` at `/`.
 
-In the page: choose an image (`accept="image/*"`) to preview it, pick a direction
-(`Russian Blue -> Grumpy Cat` or `Grumpy Cat -> Russian Blue`), and click **Translate** (disabled until
-a file is chosen, shows "Translating..." while waiting). The result shows the original, the generated
-image, direction label, metadata and a **Download result** link. Drag the slider under **Comparison** to
-reveal the original over the generated image, and any network or HTTP 400/413 error appears in a red box
-below the button.
+The page is a minimal dark single-page UI with sharp corners and no backend details shown. Drag
+an image onto the centre box (or click it to browse). Translating starts immediately using the
+selected direction (`Russian Blue -> Grumpy Cat` or `Grumpy Cat -> Russian Blue`). On desktop the
+original and generated images are shown side by side; on phones the generated image appears below
+the original and the page scrolls to it automatically. A **Download** link sits above the result,
+**Choose another image** resets the page, and changing direction re-runs the current image. Upload,
+network, and 400/413 errors appear as plain text above the box.
