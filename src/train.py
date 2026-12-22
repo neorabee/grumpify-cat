@@ -88,6 +88,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--img_size", type=int, default=256)
     parser.add_argument("--batch_size", type=int, default=1)
     parser.add_argument("--n_blocks", type=int, default=9)
+    parser.add_argument("--ngf", type=int, default=64)
+    parser.add_argument("--grad_checkpoint", action="store_true")
     parser.add_argument("--epochs_const", type=int, default=100)
     parser.add_argument("--epochs_decay", type=int, default=100)
     parser.add_argument("--lr", type=float, default=2e-4)
@@ -98,6 +100,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--run_name", type=str, default="baseline")
     parser.add_argument("--max_steps_per_epoch", type=int, default=0)
     parser.add_argument("--resume", type=str, default="")
+    parser.add_argument("--checkpoint_every", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
     if args.epochs_decay <= 0:
@@ -199,7 +202,7 @@ def run_training(
 ) -> None:
     """Run training epochs with logging, sample grids and checkpoint saves."""
     total_epochs = args.epochs_const + args.epochs_decay
-    global_step = 0
+    global_step = start_epoch * len(loader)
     t0 = time.time()
     for epoch in range(start_epoch, total_epochs):
         for i, batch in enumerate(loader):
@@ -221,7 +224,10 @@ def run_training(
         scheds["sched_D"].step()
         save_sample_grid(test_batch, nets, device, out_dir / f"epoch_{epoch:03d}.png")
         if (epoch + 1) % 5 == 0 or epoch == total_epochs - 1:
-            save_checkpoint(ckpt_dir / f"epoch_{epoch:03d}.pt", nets, opts, scheds, epoch)
+            if args.checkpoint_every > 0 and (
+                (epoch + 1) % args.checkpoint_every == 0 or epoch == total_epochs - 1
+            ):
+                save_checkpoint(ckpt_dir / f"epoch_{epoch:03d}.pt", nets, opts, scheds, epoch)
             save_checkpoint(ckpt_dir / "latest.pt", nets, opts, scheds, epoch)
             print(f"saved checkpoint epoch {epoch} to {ckpt_dir}", flush=True)
     print(f"training finished: {global_step} steps, epochs {start_epoch}..{total_epochs - 1}, "
@@ -250,7 +256,9 @@ def main(argv: list[str] | None = None) -> None:
         pin_memory=device.type == "cuda")
     test_batch = next(iter(DataLoader(test_ds, batch_size=4, shuffle=False)))
 
-    nets = dict(zip(NET_KEYS, build_models(device, n_blocks=args.n_blocks)))
+    nets = dict(zip(NET_KEYS, build_models(
+        device, n_blocks=args.n_blocks, ngf=args.ngf, use_checkpoint=args.grad_checkpoint
+    )))
     for m in nets.values():
         m.train()
     opts, scheds = build_optimizers(nets, args.lr, args.epochs_const, args.epochs_decay)

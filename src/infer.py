@@ -28,12 +28,13 @@ def load_generators(
     """Return (G_AB, G_BA) in eval() mode with weights mapped to device."""
     cfg = load_config(ckpt_path)
     blocks = int(cfg.get("n_blocks", n_blocks))
+    ngf = int(cfg.get("ngf", 64))
     img_size = int(cfg.get("img_size", 256))
-    if img_size <= 0 or blocks <= 0:
-        raise ValueError(f"Invalid model config: n_blocks={blocks}, img_size={img_size}")
+    if img_size <= 0 or blocks <= 0 or ngf <= 0:
+        raise ValueError(f"Invalid model config: n_blocks={blocks}, ngf={ngf}, img_size={img_size}")
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
-    g_ab = ResnetGenerator(n_blocks=blocks).to(device)
-    g_ba = ResnetGenerator(n_blocks=blocks).to(device)
+    g_ab = ResnetGenerator(n_blocks=blocks, ngf=ngf).to(device)
+    g_ba = ResnetGenerator(n_blocks=blocks, ngf=ngf).to(device)
     g_ab.load_state_dict(ckpt["G_AB"])
     g_ba.load_state_dict(ckpt["G_BA"])
     g_ab.eval()
